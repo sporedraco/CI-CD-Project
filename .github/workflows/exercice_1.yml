@@ -1,0 +1,43 @@
+# Exercice 1 - Valider un projet
+name: Exercice 1 - Valider un projet
+
+on:
+  push:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      # Récupérer le code
+      - uses: actions/checkout@v7
+
+      # Installer Node.js
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.18.0
+
+      # Mettre en cache les dépendances npm
+      - name: Cache npm
+        uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+
+      # Installer les dépendances
+      - name: Installer les dépendances
+        run: npm ci
+
+      # Lancer les tests
+      - name: Lancer les tests
+        run: npm test
+        env:
+          NODE_ENV: test
+
+      # Résumé : exécuté même après un échec
+      - name: Résumé
+        if: always()
+        run: |
+          echo "## Résultat de la CI" >> $GITHUB_STEP_SUMMARY
+          echo "Status : ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "Ref du commit : ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
